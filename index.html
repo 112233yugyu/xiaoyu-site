@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>欢迎光临 林爷、女王、曼玉</title>
-  <meta name="description" content="欢迎光临 林爷、女王、曼玉" />
+  <title>新年快乐</title>
+  <meta name="description" content="新年快乐" />
   <style>
     :root {
       --ink: #f6f1e7;
@@ -17,6 +17,7 @@
     html, body { height: 100%; }
 
     html {
+      background: #000;
       -webkit-text-size-adjust: 100%;
       text-size-adjust: 100%;
     }
@@ -26,10 +27,7 @@
       display: grid;
       place-items: center;
       overflow: hidden;
-      background:
-        radial-gradient(1200px 600px at 15% 10%, rgba(232, 184, 106, 0.16), transparent 60%),
-        radial-gradient(900px 700px at 85% 90%, rgba(93, 169, 178, 0.18), transparent 60%),
-        linear-gradient(160deg, #10202b 0%, #0b1620 45%, #081018 100%);
+      background: #000;
       color: var(--ink);
       font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
       text-align: center;
@@ -40,8 +38,8 @@
       position: fixed;
       inset: -20%;
       background:
-        radial-gradient(circle at 30% 40%, rgba(232, 184, 106, 0.10), transparent 35%),
-        radial-gradient(circle at 70% 60%, rgba(93, 169, 178, 0.12), transparent 35%);
+        radial-gradient(circle at 30% 40%, rgba(232, 184, 106, 0.08), transparent 35%),
+        radial-gradient(circle at 70% 60%, rgba(255, 60, 60, 0.10), transparent 35%);
       filter: blur(20px);
       animation: drift 18s ease-in-out infinite alternate;
       pointer-events: none;
@@ -94,7 +92,7 @@
       padding: clamp(28px, 5vw, 72px) clamp(16px, 5.5vw, 96px);
       border: 1px solid rgba(232, 184, 106, 0.28);
       border-radius: 24px;
-      background: rgba(12, 24, 34, 0.55);
+      background: rgba(0, 0, 0, 0.55);
       box-shadow:
         0 30px 80px rgba(0, 0, 0, 0.45),
         0 0 90px rgba(232, 184, 106, 0.08),
@@ -120,8 +118,8 @@
       z-index: 9;
       pointer-events: none;
       background:
-        radial-gradient(600px 300px at 50% 45%, rgba(232, 184, 106, 0.18), transparent 70%),
-        linear-gradient(160deg, #10202b 0%, #0b1620 45%, #081018 100%);
+        radial-gradient(600px 300px at 50% 45%, rgba(255, 60, 60, 0.12), transparent 70%),
+        linear-gradient(160deg, #000 0%, #050505 50%, #000 100%);
       border-bottom: 1px solid rgba(232, 184, 106, 0.55);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
       animation: curtainUp 1.15s cubic-bezier(0.77, 0, 0.18, 1) 0.35s both;
@@ -141,7 +139,7 @@
       font-family: "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "SimSun", "Microsoft YaHei", serif;
       font-weight: 600;
       line-height: 1.1;
-      filter: drop-shadow(0 8px 28px rgba(232, 184, 106, 0.22));
+      filter: drop-shadow(0 0 28px rgba(255, 45, 45, 0.32));
       animation: shimmer 6s ease-in-out infinite;
       user-select: none;
     }
@@ -150,7 +148,7 @@
     h1 .ch {
       display: inline-block;
       color: transparent;
-      background: linear-gradient(180deg, #fffdf7 0%, var(--gold-soft) 55%, var(--gold) 100%);
+      background: linear-gradient(180deg, #ff8a8a 0%, #ff3b3b 45%, #d40000 100%);
       -webkit-background-clip: text;
       background-clip: text;
       opacity: 0;
@@ -173,20 +171,9 @@
       padding-left: 0.1em;
     }
 
-    h1 .line2 {
-      display: block;
-      margin-top: clamp(10px, 3vw, 30px);
-      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
-      white-space: nowrap;
-      font-size: clamp(20px, 5.6vw, 72px);
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      padding-left: 0.08em;
-    }
-
     @keyframes shimmer {
-      0%, 100% { filter: drop-shadow(0 8px 28px rgba(232, 184, 106, 0.18)); }
-      50%      { filter: drop-shadow(0 8px 38px rgba(232, 184, 106, 0.38)); }
+      0%, 100% { filter: drop-shadow(0 0 24px rgba(255, 45, 45, 0.26)); }
+      50%      { filter: drop-shadow(0 0 42px rgba(255, 45, 45, 0.55)); }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -202,9 +189,8 @@
   <div class="halo" aria-hidden="true"></div>
   <canvas id="fireworks" aria-hidden="true"></canvas>
   <main>
-    <h1 aria-label="欢迎光临 林爷、女王、曼玉">
-      <span class="line1" aria-hidden="true"><span class="ch" style="--i:0">欢</span><span class="ch" style="--i:1">迎</span><span class="ch" style="--i:2">光</span><span class="ch" style="--i:3">临</span></span>
-      <span class="line2" aria-hidden="true"><span class="ch" style="--i:4">林</span><span class="ch" style="--i:5">爷</span><span class="ch" style="--i:6">、</span><span class="ch" style="--i:7">女</span><span class="ch" style="--i:8">王</span><span class="ch" style="--i:9">、</span><span class="ch" style="--i:10">曼</span><span class="ch" style="--i:11">玉</span></span>
+    <h1 aria-label="新年快乐">
+      <span class="line1" aria-hidden="true"><span class="ch" style="--i:0">新</span><span class="ch" style="--i:1">年</span><span class="ch" style="--i:2">快</span><span class="ch" style="--i:3">乐</span></span>
     </h1>
   </main>
 

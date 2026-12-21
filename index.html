@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>欢迎光临 lhj</title>
-  <meta name="description" content="欢迎光临 lhj" />
+  <title>欢迎光临 林爷、女王、曼玉</title>
+  <meta name="description" content="欢迎光临 林爷、女王、曼玉" />
   <style>
     :root {
       --ink: #f6f1e7;
@@ -15,6 +15,11 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body { height: 100%; }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
 
     body {
       min-height: 100vh;
@@ -28,7 +33,7 @@
       color: var(--ink);
       font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
       text-align: center;
-      padding: 24px;
+      padding: clamp(10px, 2.5vw, 24px);
     }
 
     .glow {
@@ -86,7 +91,7 @@
     main {
       position: relative;
       z-index: 2;
-      padding: clamp(36px, 6vw, 72px) clamp(28px, 7vw, 96px);
+      padding: clamp(28px, 5vw, 72px) clamp(16px, 5.5vw, 96px);
       border: 1px solid rgba(232, 184, 106, 0.28);
       border-radius: 24px;
       background: rgba(12, 24, 34, 0.55);
@@ -162,20 +167,21 @@
 
     h1 .line1 {
       display: block;
-      font-size: clamp(64px, 16vw, 168px);
-      letter-spacing: 0.16em;
-      padding-left: 0.16em;
+      white-space: nowrap;
+      font-size: clamp(40px, 14.5vw, 160px);
+      letter-spacing: 0.1em;
+      padding-left: 0.1em;
     }
 
     h1 .line2 {
       display: block;
-      margin-top: clamp(8px, 2vw, 20px);
-      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
-      font-size: clamp(44px, 9vw, 96px);
+      margin-top: clamp(10px, 3vw, 30px);
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      white-space: nowrap;
+      font-size: clamp(20px, 5.6vw, 72px);
       font-weight: 500;
-      letter-spacing: 0.18em;
-      padding-left: 0.18em;
-      text-transform: lowercase;
+      letter-spacing: 0.08em;
+      padding-left: 0.08em;
     }
 
     @keyframes shimmer {
@@ -196,9 +202,9 @@
   <div class="halo" aria-hidden="true"></div>
   <canvas id="fireworks" aria-hidden="true"></canvas>
   <main>
-    <h1 aria-label="欢迎光临 lhj">
+    <h1 aria-label="欢迎光临 林爷、女王、曼玉">
       <span class="line1" aria-hidden="true"><span class="ch" style="--i:0">欢</span><span class="ch" style="--i:1">迎</span><span class="ch" style="--i:2">光</span><span class="ch" style="--i:3">临</span></span>
-      <span class="line2" aria-hidden="true"><span class="ch" style="--i:4">l</span><span class="ch" style="--i:5">h</span><span class="ch" style="--i:6">j</span></span>
+      <span class="line2" aria-hidden="true"><span class="ch" style="--i:4">林</span><span class="ch" style="--i:5">爷</span><span class="ch" style="--i:6">、</span><span class="ch" style="--i:7">女</span><span class="ch" style="--i:8">王</span><span class="ch" style="--i:9">、</span><span class="ch" style="--i:10">曼</span><span class="ch" style="--i:11">玉</span></span>
     </h1>
   </main>
 
@@ -289,11 +295,11 @@
       }
 
       function explode(x, y, color, forcedKind) {
-        if (sparks.length > 1900) return;
+        if (sparks.length > 2200) return;
         const kinds = ['peony', 'peony', 'ring', 'willow', 'chrysanthemum'];
         const kind = forcedKind || pick(kinds);
-        const count = kind === 'ring' ? 78 : kind === 'willow' ? 92 : kind === 'chrysanthemum' ? 130 : 108;
-        const power = kind === 'willow' ? 5.2 : 6.8;
+        const count = kind === 'ring' ? 84 : kind === 'willow' ? 98 : kind === 'chrysanthemum' ? 140 : 116;
+        const power = kind === 'willow' ? 5.4 : 7.1;
 
         for (let i = 0; i < count; i++) {
           let angle;
@@ -331,7 +337,7 @@
       }
 
       function launchRocket(targetX, targetY, color) {
-        if (rockets.length >= 5) return;
+        if (rockets.length >= 6) return;
         rockets.push({
           x: targetX ?? rand(W * 0.12, W * 0.88),
           y: H + 6,
@@ -442,21 +448,26 @@
           }
         }
 
-        if (sparks.length > 2200) sparks.splice(0, sparks.length - 2200);
+        if (sparks.length > 2600) sparks.splice(0, sparks.length - 2600);
 
         if (!started) {
-          if (now > 900) {
+          if (now > 850) {
             started = true;
-            nextLaunch = now + 900;
-            launchRocket(W * 0.24, H * 0.32, COLORS[0]);
-            launchRocket(W * 0.76, H * 0.28, COLORS[1]);
+            nextLaunch = now + 620;
+            launchRocket(W * 0.2, H * 0.34, COLORS[0]);
+            launchRocket(W * 0.8, H * 0.3, COLORS[1]);
             launchRocket(W * 0.5, H * 0.2, COLORS[2]);
+            launchRocket(W * 0.34, H * 0.24, COLORS[3]);
+            setTimeout(() => launchRocket(W * 0.66, H * 0.26, pick(COLORS)), 260);
           }
         } else if (now > nextLaunch) {
-          nextLaunch = now + rand(900, 1600);
+          nextLaunch = now + rand(480, 900);
           launchRocket(undefined, undefined, pick(COLORS));
-          if (Math.random() < 0.35) {
-            setTimeout(() => launchRocket(undefined, undefined, pick(COLORS)), 240);
+          if (Math.random() < 0.6) {
+            setTimeout(() => launchRocket(undefined, undefined, pick(COLORS)), 180);
+          }
+          if (Math.random() < 0.28) {
+            setTimeout(() => launchRocket(undefined, undefined, pick(COLORS)), 380);
           }
         }
 
@@ -465,7 +476,7 @@
 
       window.addEventListener('resize', resize);
       window.addEventListener('pointerdown', (e) => {
-        if (sparks.length > 1400) return;
+        if (sparks.length > 1900) return;
         explode(e.clientX, e.clientY, pick(COLORS), Math.random() < 0.25 ? 'ring' : 'peony');
       });
 

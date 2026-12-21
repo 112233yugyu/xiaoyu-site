@@ -3,15 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>新年快乐</title>
-  <meta name="description" content="新年快乐" />
+  <title>烟花</title>
+  <meta name="description" content="烟花" />
   <style>
-    :root {
-      --ink: #f6f1e7;
-      --gold: #e8b86a;
-      --gold-soft: #f3d9a4;
-    }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body { height: 100%; }
@@ -28,316 +22,619 @@
       place-items: center;
       overflow: hidden;
       background: #000;
-      color: var(--ink);
+      color: #fff;
       font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
       text-align: center;
       padding: clamp(10px, 2.5vw, 24px);
     }
 
-    .glow {
-      position: fixed;
-      inset: -20%;
-      background:
-        radial-gradient(circle at 30% 40%, rgba(232, 184, 106, 0.08), transparent 35%),
-        radial-gradient(circle at 70% 60%, rgba(255, 60, 60, 0.10), transparent 35%);
-      filter: blur(20px);
-      animation: drift 18s ease-in-out infinite alternate;
-      pointer-events: none;
-    }
-
-    @keyframes drift {
-      from { transform: translate3d(-2%, -2%, 0) scale(1); }
-      to   { transform: translate3d(2%, 2%, 0) scale(1.06); }
-    }
-
-    /* 卡片背后缓慢旋转的金色光芒 */
-    .halo {
-      position: fixed;
-      left: 50%;
-      top: 50%;
-      width: min(1200px, 160vmax);
-      aspect-ratio: 1;
-      z-index: 0;
-      pointer-events: none;
-      border-radius: 50%;
-      background: repeating-conic-gradient(
-        from 0deg,
-        rgba(232, 184, 106, 0.075) 0deg 3deg,
-        transparent 3deg 15deg
-      );
-      -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.4) 35%, transparent 68%);
-      mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.4) 35%, transparent 68%);
-      opacity: 0.8;
-      animation: haloSpin 80s linear infinite;
-    }
-
-    @keyframes haloSpin {
-      from { transform: translate(-50%, -50%) rotate(0deg); }
-      to   { transform: translate(-50%, -50%) rotate(360deg); }
-    }
-
-    /* 烟花与星屑画布 */
+    /* 纯黑背景上的全屏烟花 */
     #fireworks {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: 3;
       pointer-events: none;
     }
 
-    main {
-      position: relative;
-      z-index: 2;
-      padding: clamp(28px, 5vw, 72px) clamp(16px, 5.5vw, 96px);
-      border: 1px solid rgba(232, 184, 106, 0.28);
-      border-radius: 24px;
-      background: rgba(0, 0, 0, 0.55);
-      box-shadow:
-        0 30px 80px rgba(0, 0, 0, 0.45),
-        0 0 90px rgba(232, 184, 106, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
-    }
-
-    main::before {
-      content: "";
-      position: absolute;
-      inset: 10px;
-      border: 1px solid rgba(232, 184, 106, 0.18);
-      border-radius: 16px;
-      pointer-events: none;
-    }
-
-    /* 开场幕布：从下往上拉开 */
-    .curtain {
+    #sound-hint {
       position: fixed;
-      inset: 0;
-      z-index: 9;
+      left: 50%;
+      bottom: clamp(14px, 4vh, 34px);
+      transform: translateX(-50%);
+      z-index: 5;
+      font-size: clamp(11px, 1.3vw, 14px);
+      letter-spacing: 0.16em;
+      color: rgba(255, 255, 255, 0.5);
+      text-shadow: 0 0 14px rgba(255, 80, 80, 0.35);
       pointer-events: none;
-      background:
-        radial-gradient(600px 300px at 50% 45%, rgba(255, 60, 60, 0.12), transparent 70%),
-        linear-gradient(160deg, #000 0%, #050505 50%, #000 100%);
-      border-bottom: 1px solid rgba(232, 184, 106, 0.55);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-      animation: curtainUp 1.15s cubic-bezier(0.77, 0, 0.18, 1) 0.35s both;
-    }
-
-    @keyframes curtainUp {
-      from { transform: translateY(0); }
-      to   { transform: translateY(-101%); }
-    }
-
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(24px) scale(0.98); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    h1 {
-      font-family: "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "SimSun", "Microsoft YaHei", serif;
-      font-weight: 600;
-      line-height: 1.1;
-      filter: drop-shadow(0 0 28px rgba(255, 45, 45, 0.32));
-      animation: shimmer 6s ease-in-out infinite;
-      user-select: none;
-    }
-
-    /* 每个字依次浮现 */
-    h1 .ch {
-      display: inline-block;
-      color: transparent;
-      background: linear-gradient(180deg, #ff8a8a 0%, #ff3b3b 45%, #d40000 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      opacity: 0;
-      transform: translateY(0.45em) scale(0.94);
-      filter: blur(10px);
-      animation: charIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      animation-delay: calc(0.85s + var(--i) * 0.1s);
-      will-change: transform, opacity, filter;
-    }
-
-    @keyframes charIn {
-      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
-    }
-
-    h1 .line1 {
-      display: block;
       white-space: nowrap;
-      font-size: clamp(40px, 14.5vw, 160px);
-      letter-spacing: 0.1em;
-      padding-left: 0.1em;
+      transition: opacity 0.6s ease, transform 0.6s ease;
     }
 
-    @keyframes shimmer {
-      0%, 100% { filter: drop-shadow(0 0 24px rgba(255, 45, 45, 0.26)); }
-      50%      { filter: drop-shadow(0 0 42px rgba(255, 45, 45, 0.55)); }
+    #sound-hint.hidden {
+      opacity: 0;
+      transform: translate(-50%, 10px);
     }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
-      .curtain { display: none; }
-      h1 .ch { opacity: 1; transform: none; filter: none; }
+      #sound-hint { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="curtain" aria-hidden="true"></div>
-  <div class="glow" aria-hidden="true"></div>
-  <div class="halo" aria-hidden="true"></div>
   <canvas id="fireworks" aria-hidden="true"></canvas>
-  <main>
-    <h1 aria-label="新年快乐">
-      <span class="line1" aria-hidden="true"><span class="ch" style="--i:0">新</span><span class="ch" style="--i:1">年</span><span class="ch" style="--i:2">快</span><span class="ch" style="--i:3">乐</span></span>
-    </h1>
-  </main>
+  <div id="sound-hint" aria-hidden="true">点击任意位置开启声音</div>
 
   <script>
     (() => {
       const canvas = document.getElementById('fireworks');
       const ctx = canvas.getContext('2d');
+      const hint = document.getElementById('sound-hint');
       if (!ctx || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         canvas.style.display = 'none';
+        if (hint) hint.remove();
         return;
       }
+      if (!(window.AudioContext || window.webkitAudioContext) && hint) hint.remove();
 
       const TAU = Math.PI * 2;
       const rand = (a, b) => a + Math.random() * (b - a);
       const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const ROCKET_GRAVITY = 0.12;
+      const GRAVITY_BOOST = 1.05;
+      const DRAG_BOOST = 1.0;
+
       const COLORS = [
         [255, 214, 138],
-        [255, 240, 200],
-        [255, 168, 120],
-        [255, 138, 176],
-        [140, 232, 228],
-        [200, 174, 255]
+        [255, 244, 214],
+        [255, 170, 96],
+        [255, 78, 78],
+        [255, 118, 168],
+        [255, 214, 80],
+        [130, 228, 228],
+        [196, 164, 255],
+        [142, 255, 168]
       ];
+      const SPECIALS = ['heart', 'star', 'doubleRing', 'spiral'];
+      const HEART_COLORS = [[255, 64, 96], [255, 112, 150], [255, 170, 196], [255, 90, 60]];
+      const GLYPH_CHARS = ['新', '年', '快', '乐'];
+      const GLYPH_COLORS = [
+        [255, 86, 86],
+        [255, 214, 138],
+        [255, 122, 164],
+        [255, 240, 208]
+      ];
+      const GLYPH_FONT = '600 140px "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "SimSun", "Microsoft YaHei", serif';
 
       let W = 0;
       let H = 0;
-      const stars = [];
-      const dust = [];
+      let burstScale = 1;
+      let audioCtx = null;
+      let masterGain = null;
+      let noiseBuffer = null;
+      let lastLaunchSound = -1;
       const rockets = [];
       const sparks = [];
-
-      function seedStars() {
-        stars.length = 0;
-        const count = Math.min(150, Math.round((W * H) / 11000));
-        for (let i = 0; i < count; i++) {
-          stars.push({
-            x: Math.random() * W,
-            y: Math.random() * H,
-            r: rand(0.35, 1.3),
-            phase: Math.random() * TAU,
-            speed: rand(0.5, 1.8),
-            base: rand(0.25, 0.8)
-          });
-        }
-      }
-
-      function seedDust() {
-        dust.length = 0;
-        for (let i = 0; i < 45; i++) {
-          dust.push({
-            x: Math.random() * W,
-            y: Math.random() * H,
-            r: rand(0.5, 1.7),
-            vy: rand(-0.45, -0.12),
-            drift: rand(0.15, 0.6),
-            phase: Math.random() * TAU,
-            speed: rand(0.4, 1.2)
-          });
-        }
-      }
+      const flashes = [];
+      const glyphSparks = [];
+      const glyphSets = [];
 
       function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
         W = window.innerWidth;
         H = window.innerHeight;
         canvas.width = Math.floor(W * dpr);
         canvas.height = Math.floor(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        seedStars();
-        seedDust();
+        burstScale = clamp(Math.min(W, H) / 700, 0.55, 1.15);
       }
 
-      function addSpark(x, y, color, speed, life, opts = {}) {
-        const angle = opts.angle ?? Math.random() * TAU;
+      function initAudio() {
+        if (audioCtx) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        try {
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.42;
+          const comp = audioCtx.createDynamicsCompressor();
+          comp.threshold.value = -18;
+          comp.knee.value = 20;
+          comp.ratio.value = 6;
+          comp.attack.value = 0.003;
+          comp.release.value = 0.25;
+          masterGain.connect(comp);
+          comp.connect(audioCtx.destination);
+          const len = Math.floor(audioCtx.sampleRate * 2.5);
+          noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        } catch (e) {
+          audioCtx = null;
+        }
+      }
+
+      function unlockAudio() {
+        initAudio();
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') {
+          const p = audioCtx.resume();
+          if (p && p.catch) p.catch(() => {});
+        }
+        const hint = document.getElementById('sound-hint');
+        if (hint) {
+          hint.classList.add('hidden');
+          setTimeout(() => hint.remove(), 700);
+        }
+      }
+
+      function panTo(x) {
+        if (!audioCtx) return null;
+        if (audioCtx.createStereoPanner) {
+          const p = audioCtx.createStereoPanner();
+          p.pan.value = clamp((x / W) * 2 - 1, -1, 1) * 0.75;
+          p.connect(masterGain);
+          return p;
+        }
+        return masterGain;
+      }
+
+      function playLaunch(x, strength = 1) {
+        if (!audioCtx || document.hidden) return;
+        const now = audioCtx.currentTime;
+        if (now - lastLaunchSound < 0.07) return;
+        lastLaunchSound = now;
+        const out = panTo(x);
+
+        const src = audioCtx.createBufferSource();
+        src.buffer = noiseBuffer;
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.Q.value = 1.2;
+        bp.frequency.setValueAtTime(rand(450, 650), now);
+        bp.frequency.exponentialRampToValueAtTime(rand(1500, 2300), now + 0.55);
+        const ng = audioCtx.createGain();
+        ng.gain.setValueAtTime(0.0001, now);
+        ng.gain.exponentialRampToValueAtTime(0.055 * strength, now + 0.05);
+        ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.62);
+        src.connect(bp);
+        bp.connect(ng);
+        ng.connect(out);
+        src.start(now, Math.random() * 1.1, 0.7);
+        src.stop(now + 0.72);
+
+        const osc = audioCtx.createOscillator();
+        osc.type = 'sine';
+        const f0 = rand(520, 700);
+        osc.frequency.setValueAtTime(f0, now);
+        osc.frequency.exponentialRampToValueAtTime(f0 * rand(1.8, 2.6), now + 0.5);
+        const og = audioCtx.createGain();
+        og.gain.setValueAtTime(0.0001, now);
+        og.gain.exponentialRampToValueAtTime(0.016 * strength, now + 0.08);
+        og.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+        osc.connect(og);
+        og.connect(out);
+        osc.start(now);
+        osc.stop(now + 0.58);
+      }
+
+      function playBoom(x, size = 1) {
+        if (!audioCtx || document.hidden) return;
+        const now = audioCtx.currentTime;
+        const out = panTo(x);
+
+        const osc = audioCtx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(rand(95, 130), now);
+        osc.frequency.exponentialRampToValueAtTime(rand(32, 45), now + rand(0.45, 0.65));
+        const og = audioCtx.createGain();
+        og.gain.setValueAtTime(0.0001, now);
+        og.gain.exponentialRampToValueAtTime(rand(0.16, 0.26) * size, now + 0.015);
+        og.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+        osc.connect(og);
+        og.connect(out);
+        osc.start(now);
+        osc.stop(now + 0.75);
+
+        const src = audioCtx.createBufferSource();
+        src.buffer = noiseBuffer;
+        const lp = audioCtx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(rand(2500, 4000), now);
+        lp.frequency.exponentialRampToValueAtTime(rand(600, 900), now + 0.35);
+        lp.Q.value = 0.7;
+        const ng = audioCtx.createGain();
+        ng.gain.setValueAtTime(0.0001, now);
+        ng.gain.exponentialRampToValueAtTime(rand(0.09, 0.15) * size, now + 0.01);
+        ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+        src.connect(lp);
+        lp.connect(ng);
+        ng.connect(out);
+        src.start(now, Math.random() * 1.2, 0.55);
+        src.stop(now + 0.6);
+
+        const cs = audioCtx.createBufferSource();
+        cs.buffer = noiseBuffer;
+        const hp = audioCtx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = rand(2200, 3200);
+        const cg = audioCtx.createGain();
+        cg.gain.setValueAtTime(0.0001, now);
+        cg.gain.exponentialRampToValueAtTime(rand(0.03, 0.055) * size, now + 0.03);
+        cg.gain.exponentialRampToValueAtTime(0.0001, now + rand(0.6, 0.9));
+        cs.connect(hp);
+        hp.connect(cg);
+        cg.connect(out);
+        cs.start(now, Math.random() * 1.2, 0.9);
+        cs.stop(now + 0.95);
+      }
+
+      function playChime(x, noteIndex, strength = 1, delay = 0) {
+        if (!audioCtx || document.hidden) return;
+        const start = audioCtx.currentTime + delay;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        const f = notes[noteIndex % notes.length];
+        const out = panTo(x);
+
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.exponentialRampToValueAtTime(0.05 * strength, start + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + 1.5);
+        g.connect(out);
+
+        for (const [mult, amp] of [[1, 1], [2.01, 0.35]]) {
+          const osc = audioCtx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.value = f * mult;
+          const og = audioCtx.createGain();
+          og.gain.value = amp;
+          osc.connect(og);
+          og.connect(g);
+          osc.start(start);
+          osc.stop(start + 1.55);
+        }
+      }
+
+      function spawn(x, y, color, vx, vy, life, opts = {}) {
         sparks.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
+          x, y, vx, vy,
           r: color[0], g: color[1], b: color[2],
           life, maxLife: life,
-          gravity: opts.gravity ?? 0.04,
-          drag: opts.drag ?? 0.987,
-          size: opts.size ?? rand(0.9, 2.0),
+          gravity: opts.gravity ?? 0.038,
+          drag: opts.drag ?? 0.986,
+          size: opts.size ?? rand(1.2, 2.7),
           alpha: opts.alpha ?? 1,
           flicker: Math.random() * TAU,
           glitter: opts.glitter ?? false
         });
       }
 
-      function explode(x, y, color, forcedKind) {
-        if (sparks.length > 2200) return;
-        const kinds = ['peony', 'peony', 'ring', 'willow', 'chrysanthemum'];
-        const kind = forcedKind || pick(kinds);
-        const count = kind === 'ring' ? 84 : kind === 'willow' ? 98 : kind === 'chrysanthemum' ? 140 : 116;
-        const power = kind === 'willow' ? 5.4 : 7.1;
+      function addSpark(x, y, color, speed, life, opts = {}) {
+        const angle = opts.angle ?? Math.random() * TAU;
+        spawn(x, y, color, Math.cos(angle) * speed, Math.sin(angle) * speed, life, opts);
+      }
 
-        for (let i = 0; i < count; i++) {
-          let angle;
-          let speed;
-          if (kind === 'ring') {
-            angle = (i / count) * TAU + rand(-0.05, 0.05);
-            speed = power * rand(0.9, 1.08);
-          } else {
-            angle = Math.random() * TAU;
-            speed = Math.sqrt(Math.random()) * power;
-            if (kind === 'willow') speed *= rand(0.6, 1.05);
-          }
-          const c = Math.random() < 0.28 ? pick(COLORS) : color;
-          const life = kind === 'willow' ? rand(1.9, 3.1) : rand(1.0, 1.9);
-          sparks.push({
-            x, y,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            r: c[0], g: c[1], b: c[2],
-            life, maxLife: life,
-            gravity: kind === 'willow' ? 0.05 : 0.038,
-            drag: kind === 'willow' ? 0.992 : 0.986,
-            size: rand(1.3, 2.9) * (kind === 'willow' ? 1.15 : 1),
-            alpha: 1,
-            flicker: Math.random() * TAU,
-            glitter: kind === 'willow' || Math.random() < 0.22
-          });
-        }
+      function addFlash(x, y, color, radius) {
+        flashes.push({
+          x, y,
+          r: color[0], g: color[1], b: color[2],
+          radius,
+          life: 0.34,
+          maxLife: 0.34
+        });
+      }
 
-        for (let i = 0; i < 12; i++) {
-          addSpark(x, y, [255, 248, 228], rand(0.5, 2.6), rand(0.25, 0.5), {
-            gravity: 0.02, drag: 0.95, size: rand(0.8, 1.6)
+      function addCore(x, y) {
+        for (let i = 0; i < 18; i++) {
+          addSpark(x, y, [255, 250, 236], rand(0.5, 2.8) * burstScale, rand(0.3, 0.65), {
+            gravity: 0.02, drag: 0.95, size: rand(0.9, 1.8)
           });
         }
       }
 
-      function launchRocket(targetX, targetY, color) {
-        if (rockets.length >= 6) return;
+      function buildGlyphPoints(ch) {
+        const size = 180;
+        const off = document.createElement('canvas');
+        off.width = size;
+        off.height = size;
+        const g = off.getContext('2d');
+        g.font = GLYPH_FONT;
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillStyle = '#fff';
+        g.fillText(ch, size / 2, size / 2);
+        const data = g.getImageData(0, 0, size, size).data;
+        const pts = [];
+        for (let y = 0; y < size; y += 4) {
+          for (let x = 0; x < size; x += 4) {
+            if (data[(y * size + x) * 4 + 3] > 140) {
+              pts.push([(x - size / 2) / 140, (y - size / 2) / 140]);
+            }
+          }
+        }
+        return pts;
+      }
+
+      function getGlyphPoints(index) {
+        if (!glyphSets.length) {
+          for (const ch of GLYPH_CHARS) glyphSets.push(buildGlyphPoints(ch));
+        }
+        return glyphSets[index];
+      }
+
+      function explodeGlyph(x, y, index, fontSize, color) {
+        const pts = getGlyphPoints(index);
+        addFlash(x, y, color, 70 * burstScale + fontSize * 0.15);
+        playBoom(x, 0.72);
+        playChime(x, index, 0.42, 1.0 + index * 0.06);
+        for (let i = 0; i < pts.length; i++) {
+          const nx = pts[i][0];
+          const ny = pts[i][1];
+          const tx = x + nx * fontSize;
+          const ty = y + ny * fontSize;
+          const dist = Math.hypot(tx - x, ty - y);
+          const angle = Math.atan2(ty - y, tx - x) + rand(-0.6, 0.6);
+          const ctrlDist = Math.max(fontSize * 0.16, dist * rand(1.08, 1.42));
+          const cx = x + Math.cos(angle) * ctrlDist;
+          const cy = y + Math.sin(angle) * ctrlDist;
+          const c = Math.random() < 0.1 ? [255, 246, 228] : color;
+          glyphSparks.push({
+            x0: x, y0: y, tx, ty, cx, cy,
+            x, y, px: x, py: y,
+            form: rand(0.95, 1.35),
+            delay: Math.pow(Math.random(), 1.5) * 0.32,
+            age: 0,
+            life: rand(3.0, 3.6),
+            fadeAt: rand(0.46, 0.6),
+            driftX: rand(-1, 1) * fontSize * 0.07,
+            driftY: rand(-0.25, 0.35) * fontSize * 0.045,
+            fall: rand(0.09, 0.24) * fontSize,
+            r: c[0], g: c[1], b: c[2],
+            size: rand(0.9, 1.9),
+            flicker: Math.random() * TAU,
+            glitter: Math.random() < 0.22
+          });
+        }
+      }
+
+      function shapePeony(x, y, color, power) {
+        for (let i = 0; i < 126; i++) {
+          const angle = Math.random() * TAU;
+          const speed = Math.sqrt(Math.random()) * power;
+          const c = Math.random() < 0.18 ? pick(COLORS) : (Math.random() < 0.12 ? [255, 248, 232] : color);
+          spawn(x, y, c, Math.cos(angle) * speed, Math.sin(angle) * speed, rand(1.05, 2.0), {
+            gravity: 0.038, drag: 0.985, size: rand(1.4, 3.0), glitter: Math.random() < 0.25
+          });
+        }
+        for (let i = 0; i < 32; i++) {
+          const angle = (i / 32) * TAU + rand(-0.08, 0.08);
+          const speed = power * rand(0.38, 0.52);
+          spawn(x, y, [255, 244, 214], Math.cos(angle) * speed, Math.sin(angle) * speed, rand(0.8, 1.4), {
+            gravity: 0.03, drag: 0.985, size: rand(1.0, 2.0), alpha: 0.9
+          });
+        }
+      }
+
+      function shapeChrysanthemum(x, y, color, power) {
+        for (let i = 0; i < 160; i++) {
+          const angle = Math.random() * TAU;
+          const speed = Math.sqrt(Math.random()) * power;
+          const c = Math.random() < 0.3 ? pick(COLORS) : color;
+          spawn(x, y, c, Math.cos(angle) * speed, Math.sin(angle) * speed, rand(1.35, 2.25), {
+            gravity: 0.036, drag: 0.986, size: rand(1.3, 2.8), glitter: Math.random() < 0.38
+          });
+        }
+        for (let i = 0; i < 40; i++) {
+          const angle = (i / 40) * TAU + rand(-0.04, 0.04);
+          const speed = power * rand(0.85, 1.02);
+          spawn(x, y, [255, 244, 214], Math.cos(angle) * speed, Math.sin(angle) * speed, rand(1.1, 1.8), {
+            gravity: 0.03, drag: 0.986, size: rand(1.1, 2.2), glitter: true
+          });
+        }
+      }
+
+      function shapeRing(x, y, color, power) {
+        for (let i = 0; i < 92; i++) {
+          const angle = (i / 92) * TAU;
+          const speed = power * rand(0.93, 1.04);
+          spawn(x, y, Math.random() < 0.16 ? pick(COLORS) : color, Math.cos(angle) * speed, Math.sin(angle) * speed, rand(1.2, 2.0), {
+            gravity: 0.028, drag: 0.987, size: rand(1.4, 2.8), glitter: i % 4 === 0
+          });
+        }
+        for (let i = 0; i < 26; i++) {
+          const angle = Math.random() * TAU;
+          const speed = power * rand(0.2, 0.4);
+          spawn(x, y, [255, 244, 214], Math.cos(angle) * speed, Math.sin(angle) * speed, rand(0.8, 1.2), {
+            gravity: 0.03, drag: 0.986, size: rand(1.0, 2.0), alpha: 0.85
+          });
+        }
+      }
+
+      function shapeWillow(x, y, color, power) {
+        const base = Math.random() < 0.5 ? [255, 214, 138] : color;
+        for (let i = 0; i < 120; i++) {
+          const angle = Math.random() * TAU;
+          const speed = (0.35 + Math.sqrt(Math.random()) * 0.85) * power * 0.85;
+          spawn(x, y, Math.random() < 0.25 ? pick(COLORS) : base, Math.cos(angle) * speed, Math.sin(angle) * speed, rand(2.1, 3.4), {
+            gravity: 0.062, drag: 0.993, size: rand(1.2, 2.6), glitter: Math.random() < 0.45
+          });
+        }
+      }
+
+      function shapeDoubleRing(x, y, color, power) {
+        const c2 = pick(COLORS);
+        for (let i = 0; i < 88; i++) {
+          const angle = (i / 88) * TAU;
+          const speed = power * rand(0.93, 1.04);
+          spawn(x, y, color, Math.cos(angle) * speed, Math.sin(angle) * speed, rand(1.6, 2.3), {
+            gravity: 0.02, drag: 0.987, size: rand(1.5, 2.9), glitter: i % 5 === 0
+          });
+        }
+        for (let i = 0; i < 62; i++) {
+          const angle = (i / 62) * TAU;
+          const speed = power * 0.55 * rand(0.93, 1.04);
+          spawn(x, y, c2, Math.cos(angle) * speed, Math.sin(angle) * speed, rand(1.4, 2.0), {
+            gravity: 0.02, drag: 0.987, size: rand(1.2, 2.5), glitter: i % 4 === 0
+          });
+        }
+        for (let i = 0; i < 22; i++) {
+          addSpark(x, y, [255, 248, 228], rand(0.4, 1.6) * power * 0.4, rand(0.8, 1.3), {
+            gravity: 0.02, drag: 0.97, size: rand(0.9, 1.7)
+          });
+        }
+      }
+
+      function shapeHeart(x, y, color, power) {
+        const c = Math.random() < 0.72 ? pick(HEART_COLORS) : color;
+        const scale = power / 17;
+        for (let i = 0; i < 150; i++) {
+          const t = (i / 150) * TAU;
+          const hx = 16 * Math.pow(Math.sin(t), 3);
+          const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+          const j = rand(-0.3, 0.3);
+          spawn(x, y, Math.random() < 0.2 ? [255, 236, 226] : c, (hx + j) * scale, (-hy + j) * scale, rand(1.5, 2.3), {
+            gravity: 0.018, drag: 0.988, size: rand(1.5, 3.0), glitter: Math.random() < 0.28
+          });
+        }
+        for (let i = 0; i < 60; i++) {
+          const t = (i / 60) * TAU;
+          const hx = 16 * Math.pow(Math.sin(t), 3);
+          const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+          spawn(x, y, Math.random() < 0.5 ? c : [255, 244, 228], hx * scale * 0.45, -hy * scale * 0.45, rand(1.2, 1.8), {
+            gravity: 0.015, drag: 0.988, size: rand(1.2, 2.2), alpha: 0.9, glitter: Math.random() < 0.25
+          });
+        }
+      }
+
+      function shapeStar(x, y, color, power) {
+        const base = Math.random() < 0.6 ? [255, 222, 120] : color;
+        for (let layer = 0; layer < 2; layer++) {
+          const radius = power * (layer === 0 ? 1 : 0.5);
+          const perEdge = layer === 0 ? 12 : 7;
+          const layerColor = layer === 0 ? base : [255, 244, 226];
+          const verts = [];
+          for (let k = 0; k < 10; k++) {
+            const a = -Math.PI / 2 + k * Math.PI / 5;
+            const r = k % 2 === 0 ? radius : radius * 0.42;
+            verts.push([Math.cos(a) * r, Math.sin(a) * r]);
+          }
+          for (let k = 0; k < 10; k++) {
+            const a = verts[k];
+            const b = verts[(k + 1) % 10];
+            for (let i = 0; i < perEdge; i++) {
+              const t = i / perEdge;
+              const vx = a[0] + (b[0] - a[0]) * t + rand(-0.15, 0.15);
+              const vy = a[1] + (b[1] - a[1]) * t + rand(-0.15, 0.15);
+              spawn(x, y, Math.random() < 0.2 ? [255, 248, 226] : layerColor, vx, vy, layer === 0 ? rand(1.6, 2.3) : rand(1.1, 1.7), {
+                gravity: 0.018, drag: 0.988, size: rand(1.4, 2.9), glitter: Math.random() < 0.3
+              });
+            }
+          }
+        }
+      }
+
+      function shapeSpiral(x, y, color, power) {
+        const arms = 3;
+        const perArm = 36;
+        for (let arm = 0; arm < arms; arm++) {
+          const armColor = arm === 0 ? color : pick(COLORS);
+          for (let i = 0; i < perArm; i++) {
+            const t = (i + 1) / perArm;
+            const angle = (arm / arms) * TAU + t * Math.PI * 2.3;
+            const radius = (0.16 + 0.84 * t) * power * 1.12;
+            spawn(x, y, t > 0.72 ? [255, 246, 224] : armColor, Math.cos(angle) * radius, Math.sin(angle) * radius, rand(1.6, 2.3), {
+              gravity: 0.022, drag: 0.988, size: rand(1.4, 2.8), glitter: i % 4 === 0
+            });
+          }
+        }
+      }
+
+      function explode(x, y, color, forcedKind) {
+        if (sparks.length > 2500) return;
+        const normal = ['peony', 'peony', 'peony', 'chrysanthemum', 'chrysanthemum', 'ring', 'willow'];
+        const kind = forcedKind || pick(normal);
+        const power = (kind === 'willow' ? 5.4 : 7.2) * burstScale;
+
+        addFlash(x, y, color, 80 * burstScale + power * 5.5);
+        playBoom(x, kind === 'willow' ? 0.8 : 1);
+        if (SPECIALS.includes(kind)) {
+          playChime(x, Math.floor(Math.random() * 4), 0.45, rand(0.06, 0.22));
+        }
+
+        switch (kind) {
+          case 'heart': shapeHeart(x, y, color, power); break;
+          case 'star': shapeStar(x, y, color, power); break;
+          case 'doubleRing': shapeDoubleRing(x, y, color, power); break;
+          case 'spiral': shapeSpiral(x, y, color, power); break;
+          case 'ring': shapeRing(x, y, color, power); break;
+          case 'willow': shapeWillow(x, y, color, power); break;
+          case 'chrysanthemum': shapeChrysanthemum(x, y, color, power); break;
+          default: shapePeony(x, y, color, power);
+        }
+
+        addCore(x, y);
+      }
+
+      function launchRocket(targetX, targetY, color, kind) {
+        if (rockets.length >= 7) return;
+        const x = targetX ?? rand(W * 0.12, W * 0.88);
+        const ty = targetY ?? rand(H * 0.16, H * 0.44);
+        const distance = Math.max(1, H + 6 - ty);
+        const vy = -Math.sqrt(2 * ROCKET_GRAVITY * distance) * rand(0.96, 1.06);
+        const apexTime = Math.abs(vy) / ROCKET_GRAVITY;
+        const fuse = apexTime * rand(0.68, 0.95);
         rockets.push({
-          x: targetX ?? rand(W * 0.12, W * 0.88),
+          x,
           y: H + 6,
-          vx: rand(-0.7, 0.7),
-          vy: -rand(9.5, 12.5),
-          targetY: targetY ?? rand(H * 0.16, H * 0.44),
+          vx: rand(-0.6, 0.6),
+          vy,
+          targetY: ty,
+          fuse,
           color: color || pick(COLORS),
+          kind: kind || null,
           trail: 0
         });
+        playLaunch(x, 0.85);
+      }
+
+      function launchTextShow() {
+        const fontSize = clamp(W * 0.17, 48, 200);
+        const advance = fontSize * 1.1;
+        const startX = W / 2 - advance * 1.5;
+        const targetY = H * 0.48;
+        const distance = Math.max(1, H + 6 - targetY);
+        const baseV = Math.sqrt(2 * ROCKET_GRAVITY * distance);
+        const factors = [1.08, 1.18, 1.28, 1.38];
+        for (let i = factors.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [factors[i], factors[j]] = [factors[j], factors[i]];
+        }
+        for (let i = 0; i < 4; i++) {
+          const factor = factors[i] + rand(-0.015, 0.015);
+          rockets.push({
+            x: startX + i * advance,
+            y: H + 6,
+            vx: 0,
+            vy: -baseV * factor,
+            targetY,
+            color: GLYPH_COLORS[i],
+            kind: 'glyph',
+            glyph: i,
+            glyphSize: fontSize,
+            trail: 0
+          });
+        }
+        playLaunch(W / 2, 1.25);
       }
 
       let last = performance.now();
       let started = false;
       let nextLaunch = 0;
+      let lastSpecialAt = 0;
+      let lastTextAt = 0;
 
       function frame(now) {
         const dt = Math.min(now - last, 50) / 16.667;
@@ -345,30 +642,26 @@
         const t = now / 1000;
 
         ctx.globalCompositeOperation = 'destination-out';
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
         ctx.fillRect(0, 0, W, H);
         ctx.globalCompositeOperation = 'lighter';
 
-        for (const s of stars) {
-          const a = s.base * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
-          if (a <= 0.01) continue;
-          ctx.fillStyle = `rgba(255, 244, 214, ${a.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, TAU);
-          ctx.fill();
-        }
-
-        for (const d of dust) {
-          d.y += d.vy * dt;
-          d.x += Math.sin(t * d.speed + d.phase) * d.drift * dt;
-          if (d.y < -10) {
-            d.y = H + 10;
-            d.x = Math.random() * W;
+        for (let i = flashes.length - 1; i >= 0; i--) {
+          const f = flashes[i];
+          f.life -= dt / 60;
+          if (f.life <= 0) {
+            flashes.splice(i, 1);
+            continue;
           }
-          const a = 0.16 + 0.2 * (0.5 + 0.5 * Math.sin(t * d.speed * 2 + d.phase));
-          ctx.fillStyle = `rgba(232, 184, 106, ${a.toFixed(3)})`;
+          const k = f.life / f.maxLife;
+          const rad = f.radius * (1.2 - 0.4 * k);
+          const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, rad);
+          g.addColorStop(0, `rgba(255, 252, 240, ${(0.6 * k).toFixed(3)})`);
+          g.addColorStop(0.22, `rgba(${f.r}, ${f.g}, ${f.b}, ${(0.4 * k).toFixed(3)})`);
+          g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = g;
           ctx.beginPath();
-          ctx.arc(d.x, d.y, d.r, 0, TAU);
+          ctx.arc(f.x, f.y, rad, 0, TAU);
           ctx.fill();
         }
 
@@ -376,23 +669,41 @@
           const r = rockets[i];
           r.x += r.vx * dt;
           r.y += r.vy * dt;
-          r.vy += 0.11 * dt;
+          r.vy += ROCKET_GRAVITY * dt;
 
           r.trail += dt;
-          if (r.trail > 1.4) {
+          const trailColor = r.kind === 'glyph' ? r.color : [255, 226, 170];
+          if (r.trail > 1.3) {
             r.trail = 0;
-            addSpark(r.x + rand(-1, 1), r.y + rand(0, 6), [255, 226, 170], rand(0.2, 0.8), rand(0.25, 0.55), {
+            addSpark(r.x + rand(-1, 1), r.y + rand(0, 6), trailColor, rand(0.2, 0.8), rand(0.25, 0.55), {
               gravity: 0.02, drag: 0.95, size: rand(0.6, 1.4), alpha: 0.8
             });
           }
 
-          ctx.fillStyle = 'rgba(255, 244, 214, 0.95)';
+          ctx.fillStyle = 'rgba(255, 220, 160, 0.22)';
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, 5, 0, TAU);
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(255, 248, 230, 0.95)';
           ctx.beginPath();
           ctx.arc(r.x, r.y, 1.8, 0, TAU);
           ctx.fill();
 
-          if (r.y <= r.targetY || r.vy >= -0.3) {
-            explode(r.x, r.y, r.color);
+          let detonate = false;
+          if (r.kind === 'glyph') {
+            detonate = r.y <= r.targetY;
+          } else {
+            r.fuse -= dt;
+            detonate = r.fuse <= 0;
+          }
+
+          if (detonate) {
+            if (r.kind === 'glyph') {
+              explodeGlyph(r.x, r.y, r.glyph, r.glyphSize, r.color);
+            } else {
+              explode(r.x, r.y, r.color, r.kind);
+            }
             rockets.splice(i, 1);
           }
         }
@@ -404,9 +715,9 @@
             sparks.splice(i, 1);
             continue;
           }
-          const drag = Math.pow(p.drag, dt);
+          const drag = Math.pow(p.drag, dt * DRAG_BOOST);
           p.vx *= drag;
-          p.vy = p.vy * drag + p.gravity * dt;
+          p.vy = p.vy * drag + p.gravity * GRAVITY_BOOST * dt;
           p.x += p.vx * dt;
           p.y += p.vy * dt;
 
@@ -414,10 +725,12 @@
           const flick = p.glitter ? 0.65 + 0.35 * Math.sin(t * 35 + p.flicker) : 1;
           const alpha = Math.max(0, Math.min(1, k * (0.55 + 0.45 * k) * flick * p.alpha));
           const radius = Math.max(0.2, p.size * (0.35 + 0.65 * k));
+
           ctx.fillStyle = `rgba(${p.r}, ${p.g}, ${p.b}, ${(alpha * 0.14).toFixed(3)})`;
           ctx.beginPath();
           ctx.arc(p.x, p.y, radius * 3.4, 0, TAU);
           ctx.fill();
+
           ctx.fillStyle = `rgba(${p.r}, ${p.g}, ${p.b}, ${alpha.toFixed(3)})`;
           ctx.beginPath();
           ctx.arc(p.x, p.y, radius, 0, TAU);
@@ -434,26 +747,93 @@
           }
         }
 
-        if (sparks.length > 2600) sparks.splice(0, sparks.length - 2600);
+        if (sparks.length > 3000) sparks.splice(0, sparks.length - 3000);
+
+        ctx.globalCompositeOperation = 'source-over';
+        for (let i = glyphSparks.length - 1; i >= 0; i--) {
+          const p = glyphSparks[i];
+          p.age += dt / 60;
+          if (p.age >= p.life) {
+            glyphSparks.splice(i, 1);
+            continue;
+          }
+          const age = Math.max(0, p.age - p.delay);
+          const progress = Math.min(1, age / p.form);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const inv = 1 - eased;
+          const k = p.age / p.life;
+          const raw = Math.max(0, Math.min(1, (k - p.fadeAt) / (1 - p.fadeAt)));
+          const disperse = raw * raw * (3 - 2 * raw);
+          const scatter = disperse * disperse;
+          const settle = Math.max(0, Math.min(1, (age - p.form * 0.55) / (p.form * 0.45)));
+          const hover = 1.2 * settle * (1 - disperse);
+          const pulse = 1 + Math.sin(t * 2.2) * 0.009 * settle * (1 - disperse);
+          const bx = inv * inv * p.x0 + 2 * inv * eased * p.cx + eased * eased * p.tx;
+          const by = inv * inv * p.y0 + 2 * inv * eased * p.cy + eased * eased * p.ty;
+          p.px = p.x;
+          p.py = p.y;
+          p.x = p.x0 + (bx - p.x0) * pulse + p.driftX * scatter + Math.sin(t * 1.8 + p.flicker) * hover + Math.sin(p.age * 4 + p.flicker) * scatter * 2;
+          p.y = p.y0 + (by - p.y0) * pulse + (p.driftY + p.fall) * scatter + Math.cos(t * 1.5 + p.flicker) * hover + Math.cos(p.age * 3.6 + p.flicker) * scatter * 2;
+
+          const fadeIn = Math.min(1, age / 0.2);
+          const fadeOut = 1 - disperse;
+          const flick = p.glitter ? 0.72 + 0.28 * Math.sin(p.age * 36 + p.flicker) : 1;
+          const twinkle = (scatter * 0.22 + settle * 0.04) * Math.sin(p.age * 30 + p.flicker);
+          const alpha = Math.max(0, Math.min(1, fadeIn * fadeOut * (flick + twinkle)));
+          const radius = Math.max(0.25, p.size * (0.65 + 0.35 * Math.min(1, eased)));
+
+          ctx.fillStyle = `rgba(${p.r}, ${p.g}, ${p.b}, ${(alpha * 0.1).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, radius * 2.8, 0, TAU);
+          ctx.fill();
+
+          ctx.fillStyle = `rgba(${p.r}, ${p.g}, ${p.b}, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, radius, 0, TAU);
+          ctx.fill();
+
+          const dx = p.x - p.px;
+          const dy = p.y - p.py;
+          if (dx * dx + dy * dy > 1) {
+            ctx.strokeStyle = `rgba(${p.r}, ${p.g}, ${p.b}, ${(alpha * 0.32).toFixed(3)})`;
+            ctx.lineWidth = Math.max(0.5, radius * 0.8);
+            ctx.beginPath();
+            ctx.moveTo(p.px, p.py);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+          }
+        }
+        if (glyphSparks.length > 4500) glyphSparks.splice(0, glyphSparks.length - 4500);
+        ctx.globalCompositeOperation = 'lighter';
 
         if (!started) {
-          if (now > 850) {
+          if (now > 500) {
             started = true;
-            nextLaunch = now + 620;
-            launchRocket(W * 0.2, H * 0.34, COLORS[0]);
-            launchRocket(W * 0.8, H * 0.3, COLORS[1]);
-            launchRocket(W * 0.5, H * 0.2, COLORS[2]);
-            launchRocket(W * 0.34, H * 0.24, COLORS[3]);
-            setTimeout(() => launchRocket(W * 0.66, H * 0.26, pick(COLORS)), 260);
+            lastSpecialAt = now;
+            lastTextAt = now;
+            nextLaunch = now + 800;
+            launchRocket(W * 0.28, H * 0.34, COLORS[0]);
+            launchRocket(W * 0.72, H * 0.3, COLORS[3]);
           }
         } else if (now > nextLaunch) {
-          nextLaunch = now + rand(480, 900);
-          launchRocket(undefined, undefined, pick(COLORS));
-          if (Math.random() < 0.6) {
-            setTimeout(() => launchRocket(undefined, undefined, pick(COLORS)), 180);
-          }
-          if (Math.random() < 0.28) {
-            setTimeout(() => launchRocket(undefined, undefined, pick(COLORS)), 380);
+          nextLaunch = now + rand(900, 1600);
+          if (now - lastTextAt > 25000 && Math.random() < 0.02) {
+            lastTextAt = now;
+            launchTextShow();
+          } else {
+            const special = now - lastSpecialAt > 30000 && Math.random() < 0.02;
+            if (special) {
+              lastSpecialAt = now;
+              launchRocket(rand(W * 0.3, W * 0.7), rand(H * 0.28, H * 0.44), pick(COLORS), pick(SPECIALS));
+            } else {
+              launchRocket(undefined, undefined, pick(COLORS));
+            }
+            if (Math.random() < 0.25) {
+              setTimeout(() => launchRocket(undefined, undefined, pick(COLORS)), 180);
+            }
+            if (Math.random() < 0.08) {
+              setTimeout(() => launchRocket(undefined, undefined, pick(COLORS)), 360);
+            }
           }
         }
 
@@ -461,9 +841,13 @@
       }
 
       window.addEventListener('resize', resize);
+      window.addEventListener('keydown', unlockAudio, { once: true });
       window.addEventListener('pointerdown', (e) => {
-        if (sparks.length > 1900) return;
-        explode(e.clientX, e.clientY, pick(COLORS), Math.random() < 0.25 ? 'ring' : 'peony');
+        unlockAudio();
+        if (sparks.length > 2200) return;
+        const r = Math.random();
+        const kind = r < 0.08 ? pick(SPECIALS) : r < 0.43 ? 'chrysanthemum' : 'peony';
+        explode(e.clientX, e.clientY, pick(COLORS), kind);
       });
 
       resize();

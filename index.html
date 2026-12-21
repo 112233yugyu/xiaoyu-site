@@ -37,47 +37,22 @@
       pointer-events: none;
     }
 
-    #sound-hint {
-      position: fixed;
-      left: 50%;
-      bottom: clamp(14px, 4vh, 34px);
-      transform: translateX(-50%);
-      z-index: 5;
-      font-size: clamp(11px, 1.3vw, 14px);
-      letter-spacing: 0.16em;
-      color: rgba(255, 255, 255, 0.5);
-      text-shadow: 0 0 14px rgba(255, 80, 80, 0.35);
-      pointer-events: none;
-      white-space: nowrap;
-      transition: opacity 0.6s ease, transform 0.6s ease;
-    }
-
-    #sound-hint.hidden {
-      opacity: 0;
-      transform: translate(-50%, 10px);
-    }
-
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
-      #sound-hint { display: none; }
     }
   </style>
 </head>
 <body>
   <canvas id="fireworks" aria-hidden="true"></canvas>
-  <div id="sound-hint" aria-hidden="true">点击任意位置开启声音</div>
 
   <script>
     (() => {
       const canvas = document.getElementById('fireworks');
       const ctx = canvas.getContext('2d');
-      const hint = document.getElementById('sound-hint');
       if (!ctx || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         canvas.style.display = 'none';
-        if (hint) hint.remove();
         return;
       }
-      if (!(window.AudioContext || window.webkitAudioContext) && hint) hint.remove();
 
       const TAU = Math.PI * 2;
       const rand = (a, b) => a + Math.random() * (b - a);
@@ -159,16 +134,13 @@
 
       function unlockAudio() {
         initAudio();
-        if (!audioCtx) return;
-        if (audioCtx.state === 'suspended') {
-          const p = audioCtx.resume();
-          if (p && p.catch) p.catch(() => {});
+        if (!audioCtx) return Promise.resolve(false);
+        if (audioCtx.state === 'running') return Promise.resolve(true);
+        const p = audioCtx.resume();
+        if (p && p.then) {
+          return p.then(() => audioCtx.state === 'running').catch(() => false);
         }
-        const hint = document.getElementById('sound-hint');
-        if (hint) {
-          hint.classList.add('hidden');
-          setTimeout(() => hint.remove(), 700);
-        }
+        return Promise.resolve(audioCtx.state === 'running');
       }
 
       function panTo(x) {
@@ -183,7 +155,7 @@
       }
 
       function playLaunch(x, strength = 1) {
-        if (!audioCtx || document.hidden) return;
+        if (!audioCtx || audioCtx.state !== 'running' || document.hidden) return;
         const now = audioCtx.currentTime;
         if (now - lastLaunchSound < 0.07) return;
         lastLaunchSound = now;
@@ -222,7 +194,7 @@
       }
 
       function playBoom(x, size = 1) {
-        if (!audioCtx || document.hidden) return;
+        if (!audioCtx || audioCtx.state !== 'running' || document.hidden) return;
         const now = audioCtx.currentTime;
         const out = panTo(x);
 
@@ -273,7 +245,7 @@
       }
 
       function playChime(x, noteIndex, strength = 1, delay = 0) {
-        if (!audioCtx || document.hidden) return;
+        if (!audioCtx || audioCtx.state !== 'running' || document.hidden) return;
         const start = audioCtx.currentTime + delay;
         const notes = [523.25, 659.25, 783.99, 1046.5];
         const f = notes[noteIndex % notes.length];
@@ -843,15 +815,22 @@
       window.addEventListener('resize', resize);
       window.addEventListener('keydown', unlockAudio, { once: true });
       window.addEventListener('pointerdown', (e) => {
-        unlockAudio();
+        const suspended = !audioCtx || audioCtx.state !== 'running';
+        const ready = unlockAudio();
         if (sparks.length > 2200) return;
         const r = Math.random();
         const kind = r < 0.08 ? pick(SPECIALS) : r < 0.43 ? 'chrysanthemum' : 'peony';
         explode(e.clientX, e.clientY, pick(COLORS), kind);
+        if (suspended) {
+          ready.then((ok) => {
+            if (ok) playBoom(e.clientX, e.clientY, 0.9);
+          });
+        }
       });
 
       resize();
       last = performance.now();
+      unlockAudio();
       requestAnimationFrame(frame);
     })();
   </script>

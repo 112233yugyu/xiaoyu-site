@@ -87,10 +87,6 @@
       let W = 0;
       let H = 0;
       let burstScale = 1;
-      let audioCtx = null;
-      let masterGain = null;
-      let noiseBuffer = null;
-      let lastLaunchSound = -1;
       const rockets = [];
       const sparks = [];
       const flashes = [];
@@ -105,169 +101,6 @@
         canvas.height = Math.floor(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         burstScale = clamp(Math.min(W, H) / 700, 0.55, 1.15);
-      }
-
-      function initAudio() {
-        if (audioCtx) return;
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        try {
-          audioCtx = new AC();
-          masterGain = audioCtx.createGain();
-          masterGain.gain.value = 0.42;
-          const comp = audioCtx.createDynamicsCompressor();
-          comp.threshold.value = -18;
-          comp.knee.value = 20;
-          comp.ratio.value = 6;
-          comp.attack.value = 0.003;
-          comp.release.value = 0.25;
-          masterGain.connect(comp);
-          comp.connect(audioCtx.destination);
-          const len = Math.floor(audioCtx.sampleRate * 2.5);
-          noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-          const data = noiseBuffer.getChannelData(0);
-          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-        } catch (e) {
-          audioCtx = null;
-        }
-      }
-
-      function unlockAudio() {
-        initAudio();
-        if (!audioCtx) return Promise.resolve(false);
-        if (audioCtx.state === 'running') return Promise.resolve(true);
-        const p = audioCtx.resume();
-        if (p && p.then) {
-          return p.then(() => audioCtx.state === 'running').catch(() => false);
-        }
-        return Promise.resolve(audioCtx.state === 'running');
-      }
-
-      function panTo(x) {
-        if (!audioCtx) return null;
-        if (audioCtx.createStereoPanner) {
-          const p = audioCtx.createStereoPanner();
-          p.pan.value = clamp((x / W) * 2 - 1, -1, 1) * 0.75;
-          p.connect(masterGain);
-          return p;
-        }
-        return masterGain;
-      }
-
-      function playLaunch(x, strength = 1) {
-        if (!audioCtx || audioCtx.state !== 'running' || document.hidden) return;
-        const now = audioCtx.currentTime;
-        if (now - lastLaunchSound < 0.07) return;
-        lastLaunchSound = now;
-        const out = panTo(x);
-
-        const src = audioCtx.createBufferSource();
-        src.buffer = noiseBuffer;
-        const bp = audioCtx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.Q.value = 1.2;
-        bp.frequency.setValueAtTime(rand(450, 650), now);
-        bp.frequency.exponentialRampToValueAtTime(rand(1500, 2300), now + 0.55);
-        const ng = audioCtx.createGain();
-        ng.gain.setValueAtTime(0.0001, now);
-        ng.gain.exponentialRampToValueAtTime(0.055 * strength, now + 0.05);
-        ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.62);
-        src.connect(bp);
-        bp.connect(ng);
-        ng.connect(out);
-        src.start(now, Math.random() * 1.1, 0.7);
-        src.stop(now + 0.72);
-
-        const osc = audioCtx.createOscillator();
-        osc.type = 'sine';
-        const f0 = rand(520, 700);
-        osc.frequency.setValueAtTime(f0, now);
-        osc.frequency.exponentialRampToValueAtTime(f0 * rand(1.8, 2.6), now + 0.5);
-        const og = audioCtx.createGain();
-        og.gain.setValueAtTime(0.0001, now);
-        og.gain.exponentialRampToValueAtTime(0.016 * strength, now + 0.08);
-        og.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
-        osc.connect(og);
-        og.connect(out);
-        osc.start(now);
-        osc.stop(now + 0.58);
-      }
-
-      function playBoom(x, size = 1) {
-        if (!audioCtx || audioCtx.state !== 'running' || document.hidden) return;
-        const now = audioCtx.currentTime;
-        const out = panTo(x);
-
-        const osc = audioCtx.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(rand(95, 130), now);
-        osc.frequency.exponentialRampToValueAtTime(rand(32, 45), now + rand(0.45, 0.65));
-        const og = audioCtx.createGain();
-        og.gain.setValueAtTime(0.0001, now);
-        og.gain.exponentialRampToValueAtTime(rand(0.16, 0.26) * size, now + 0.015);
-        og.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
-        osc.connect(og);
-        og.connect(out);
-        osc.start(now);
-        osc.stop(now + 0.75);
-
-        const src = audioCtx.createBufferSource();
-        src.buffer = noiseBuffer;
-        const lp = audioCtx.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(rand(2500, 4000), now);
-        lp.frequency.exponentialRampToValueAtTime(rand(600, 900), now + 0.35);
-        lp.Q.value = 0.7;
-        const ng = audioCtx.createGain();
-        ng.gain.setValueAtTime(0.0001, now);
-        ng.gain.exponentialRampToValueAtTime(rand(0.09, 0.15) * size, now + 0.01);
-        ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
-        src.connect(lp);
-        lp.connect(ng);
-        ng.connect(out);
-        src.start(now, Math.random() * 1.2, 0.55);
-        src.stop(now + 0.6);
-
-        const cs = audioCtx.createBufferSource();
-        cs.buffer = noiseBuffer;
-        const hp = audioCtx.createBiquadFilter();
-        hp.type = 'highpass';
-        hp.frequency.value = rand(2200, 3200);
-        const cg = audioCtx.createGain();
-        cg.gain.setValueAtTime(0.0001, now);
-        cg.gain.exponentialRampToValueAtTime(rand(0.03, 0.055) * size, now + 0.03);
-        cg.gain.exponentialRampToValueAtTime(0.0001, now + rand(0.6, 0.9));
-        cs.connect(hp);
-        hp.connect(cg);
-        cg.connect(out);
-        cs.start(now, Math.random() * 1.2, 0.9);
-        cs.stop(now + 0.95);
-      }
-
-      function playChime(x, noteIndex, strength = 1, delay = 0) {
-        if (!audioCtx || audioCtx.state !== 'running' || document.hidden) return;
-        const start = audioCtx.currentTime + delay;
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        const f = notes[noteIndex % notes.length];
-        const out = panTo(x);
-
-        const g = audioCtx.createGain();
-        g.gain.setValueAtTime(0.0001, start);
-        g.gain.exponentialRampToValueAtTime(0.05 * strength, start + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, start + 1.5);
-        g.connect(out);
-
-        for (const [mult, amp] of [[1, 1], [2.01, 0.35]]) {
-          const osc = audioCtx.createOscillator();
-          osc.type = 'sine';
-          osc.frequency.value = f * mult;
-          const og = audioCtx.createGain();
-          og.gain.value = amp;
-          osc.connect(og);
-          og.connect(g);
-          osc.start(start);
-          osc.stop(start + 1.55);
-        }
       }
 
       function spawn(x, y, color, vx, vy, life, opts = {}) {
@@ -340,8 +173,6 @@
       function explodeGlyph(x, y, index, fontSize, color) {
         const pts = getGlyphPoints(index);
         addFlash(x, y, color, 70 * burstScale + fontSize * 0.15);
-        playBoom(x, 0.72);
-        playChime(x, index, 0.42, 1.0 + index * 0.06);
         for (let i = 0; i < pts.length; i++) {
           const nx = pts[i][0];
           const ny = pts[i][1];
@@ -531,10 +362,6 @@
         const power = (kind === 'willow' ? 5.4 : 7.2) * burstScale;
 
         addFlash(x, y, color, 80 * burstScale + power * 5.5);
-        playBoom(x, kind === 'willow' ? 0.8 : 1);
-        if (SPECIALS.includes(kind)) {
-          playChime(x, Math.floor(Math.random() * 4), 0.45, rand(0.06, 0.22));
-        }
 
         switch (kind) {
           case 'heart': shapeHeart(x, y, color, power); break;
@@ -569,7 +396,6 @@
           kind: kind || null,
           trail: 0
         });
-        playLaunch(x, 0.85);
       }
 
       function launchTextShow() {
@@ -599,7 +425,6 @@
             trail: 0
           });
         }
-        playLaunch(W / 2, 1.25);
       }
 
       let last = performance.now();
@@ -813,24 +638,15 @@
       }
 
       window.addEventListener('resize', resize);
-      window.addEventListener('keydown', unlockAudio, { once: true });
       window.addEventListener('pointerdown', (e) => {
-        const suspended = !audioCtx || audioCtx.state !== 'running';
-        const ready = unlockAudio();
         if (sparks.length > 2200) return;
         const r = Math.random();
         const kind = r < 0.08 ? pick(SPECIALS) : r < 0.43 ? 'chrysanthemum' : 'peony';
         explode(e.clientX, e.clientY, pick(COLORS), kind);
-        if (suspended) {
-          ready.then((ok) => {
-            if (ok) playBoom(e.clientX, e.clientY, 0.9);
-          });
-        }
       });
 
       resize();
       last = performance.now();
-      unlockAudio();
       requestAnimationFrame(frame);
     })();
   </script>

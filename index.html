@@ -47,19 +47,65 @@
       to   { transform: translate3d(2%, 2%, 0) scale(1.06); }
     }
 
+    /* 卡片背后缓慢旋转的金色光芒 */
+    .halo {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: min(1200px, 160vmax);
+      aspect-ratio: 1;
+      z-index: 0;
+      pointer-events: none;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(232, 184, 106, 0.075) 0deg 3deg,
+        transparent 3deg 15deg
+      );
+      -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.4) 35%, transparent 68%);
+      mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.4) 35%, transparent 68%);
+      opacity: 0.8;
+      animation: haloSpin 80s linear infinite;
+    }
+
+    @keyframes haloSpin {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to   { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* 烟花与星屑画布 */
+    #fireworks {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
     main {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       padding: clamp(36px, 6vw, 72px) clamp(28px, 7vw, 96px);
       border: 1px solid rgba(232, 184, 106, 0.28);
       border-radius: 24px;
       background: rgba(12, 24, 34, 0.55);
       box-shadow:
         0 30px 80px rgba(0, 0, 0, 0.45),
+        0 0 90px rgba(232, 184, 106, 0.08),
         inset 0 1px 0 rgba(255, 255, 255, 0.06);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
+    }
+
+    main::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 1px solid rgba(232, 184, 106, 0.18);
+      border-radius: 16px;
+      pointer-events: none;
     }
 
     /* 开场幕布：从下往上拉开 */
@@ -147,11 +193,286 @@
 <body>
   <div class="curtain" aria-hidden="true"></div>
   <div class="glow" aria-hidden="true"></div>
+  <div class="halo" aria-hidden="true"></div>
+  <canvas id="fireworks" aria-hidden="true"></canvas>
   <main>
     <h1 aria-label="欢迎光临 lhj">
       <span class="line1" aria-hidden="true"><span class="ch" style="--i:0">欢</span><span class="ch" style="--i:1">迎</span><span class="ch" style="--i:2">光</span><span class="ch" style="--i:3">临</span></span>
       <span class="line2" aria-hidden="true"><span class="ch" style="--i:4">l</span><span class="ch" style="--i:5">h</span><span class="ch" style="--i:6">j</span></span>
     </h1>
   </main>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('fireworks');
+      const ctx = canvas.getContext('2d');
+      if (!ctx || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        canvas.style.display = 'none';
+        return;
+      }
+
+      const TAU = Math.PI * 2;
+      const rand = (a, b) => a + Math.random() * (b - a);
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      const COLORS = [
+        [255, 214, 138],
+        [255, 240, 200],
+        [255, 168, 120],
+        [255, 138, 176],
+        [140, 232, 228],
+        [200, 174, 255]
+      ];
+
+      let W = 0;
+      let H = 0;
+      const stars = [];
+      const dust = [];
+      const rockets = [];
+      const sparks = [];
+
+      function seedStars() {
+        stars.length = 0;
+        const count = Math.min(150, Math.round((W * H) / 11000));
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: rand(0.35, 1.3),
+            phase: Math.random() * TAU,
+            speed: rand(0.5, 1.8),
+            base: rand(0.25, 0.8)
+          });
+        }
+      }
+
+      function seedDust() {
+        dust.length = 0;
+        for (let i = 0; i < 45; i++) {
+          dust.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: rand(0.5, 1.7),
+            vy: rand(-0.45, -0.12),
+            drift: rand(0.15, 0.6),
+            phase: Math.random() * TAU,
+            speed: rand(0.4, 1.2)
+          });
+        }
+      }
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        seedStars();
+        seedDust();
+      }
+
+      function addSpark(x, y, color, speed, life, opts = {}) {
+        const angle = opts.angle ?? Math.random() * TAU;
+        sparks.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: color[0], g: color[1], b: color[2],
+          life, maxLife: life,
+          gravity: opts.gravity ?? 0.04,
+          drag: opts.drag ?? 0.987,
+          size: opts.size ?? rand(0.9, 2.0),
+          alpha: opts.alpha ?? 1,
+          flicker: Math.random() * TAU,
+          glitter: opts.glitter ?? false
+        });
+      }
+
+      function explode(x, y, color, forcedKind) {
+        if (sparks.length > 1900) return;
+        const kinds = ['peony', 'peony', 'ring', 'willow', 'chrysanthemum'];
+        const kind = forcedKind || pick(kinds);
+        const count = kind === 'ring' ? 78 : kind === 'willow' ? 92 : kind === 'chrysanthemum' ? 130 : 108;
+        const power = kind === 'willow' ? 5.2 : 6.8;
+
+        for (let i = 0; i < count; i++) {
+          let angle;
+          let speed;
+          if (kind === 'ring') {
+            angle = (i / count) * TAU + rand(-0.05, 0.05);
+            speed = power * rand(0.9, 1.08);
+          } else {
+            angle = Math.random() * TAU;
+            speed = Math.sqrt(Math.random()) * power;
+            if (kind === 'willow') speed *= rand(0.6, 1.05);
+          }
+          const c = Math.random() < 0.28 ? pick(COLORS) : color;
+          const life = kind === 'willow' ? rand(1.9, 3.1) : rand(1.0, 1.9);
+          sparks.push({
+            x, y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            r: c[0], g: c[1], b: c[2],
+            life, maxLife: life,
+            gravity: kind === 'willow' ? 0.05 : 0.038,
+            drag: kind === 'willow' ? 0.992 : 0.986,
+            size: rand(1.3, 2.9) * (kind === 'willow' ? 1.15 : 1),
+            alpha: 1,
+            flicker: Math.random() * TAU,
+            glitter: kind === 'willow' || Math.random() < 0.22
+          });
+        }
+
+        for (let i = 0; i < 12; i++) {
+          addSpark(x, y, [255, 248, 228], rand(0.5, 2.6), rand(0.25, 0.5), {
+            gravity: 0.02, drag: 0.95, size: rand(0.8, 1.6)
+          });
+        }
+      }
+
+      function launchRocket(targetX, targetY, color) {
+        if (rockets.length >= 5) return;
+        rockets.push({
+          x: targetX ?? rand(W * 0.12, W * 0.88),
+          y: H + 6,
+          vx: rand(-0.7, 0.7),
+          vy: -rand(9.5, 12.5),
+          targetY: targetY ?? rand(H * 0.16, H * 0.44),
+          color: color || pick(COLORS),
+          trail: 0
+        });
+      }
+
+      let last = performance.now();
+      let started = false;
+      let nextLaunch = 0;
+
+      function frame(now) {
+        const dt = Math.min(now - last, 50) / 16.667;
+        last = now;
+        const t = now / 1000;
+
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalCompositeOperation = 'lighter';
+
+        for (const s of stars) {
+          const a = s.base * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+          if (a <= 0.01) continue;
+          ctx.fillStyle = `rgba(255, 244, 214, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, TAU);
+          ctx.fill();
+        }
+
+        for (const d of dust) {
+          d.y += d.vy * dt;
+          d.x += Math.sin(t * d.speed + d.phase) * d.drift * dt;
+          if (d.y < -10) {
+            d.y = H + 10;
+            d.x = Math.random() * W;
+          }
+          const a = 0.16 + 0.2 * (0.5 + 0.5 * Math.sin(t * d.speed * 2 + d.phase));
+          ctx.fillStyle = `rgba(232, 184, 106, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, TAU);
+          ctx.fill();
+        }
+
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.x += r.vx * dt;
+          r.y += r.vy * dt;
+          r.vy += 0.11 * dt;
+
+          r.trail += dt;
+          if (r.trail > 1.4) {
+            r.trail = 0;
+            addSpark(r.x + rand(-1, 1), r.y + rand(0, 6), [255, 226, 170], rand(0.2, 0.8), rand(0.25, 0.55), {
+              gravity: 0.02, drag: 0.95, size: rand(0.6, 1.4), alpha: 0.8
+            });
+          }
+
+          ctx.fillStyle = 'rgba(255, 244, 214, 0.95)';
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, 1.8, 0, TAU);
+          ctx.fill();
+
+          if (r.y <= r.targetY || r.vy >= -0.3) {
+            explode(r.x, r.y, r.color);
+            rockets.splice(i, 1);
+          }
+        }
+
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const p = sparks[i];
+          p.life -= dt / 60;
+          if (p.life <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          const drag = Math.pow(p.drag, dt);
+          p.vx *= drag;
+          p.vy = p.vy * drag + p.gravity * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+
+          const k = p.life / p.maxLife;
+          const flick = p.glitter ? 0.65 + 0.35 * Math.sin(t * 35 + p.flicker) : 1;
+          const alpha = Math.max(0, Math.min(1, k * (0.55 + 0.45 * k) * flick * p.alpha));
+          const radius = Math.max(0.2, p.size * (0.35 + 0.65 * k));
+          ctx.fillStyle = `rgba(${p.r}, ${p.g}, ${p.b}, ${(alpha * 0.14).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, radius * 3.4, 0, TAU);
+          ctx.fill();
+          ctx.fillStyle = `rgba(${p.r}, ${p.g}, ${p.b}, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, radius, 0, TAU);
+          ctx.fill();
+
+          const v2 = p.vx * p.vx + p.vy * p.vy;
+          if (v2 > 0.8) {
+            ctx.strokeStyle = `rgba(${p.r}, ${p.g}, ${p.b}, ${(alpha * 0.45).toFixed(3)})`;
+            ctx.lineWidth = Math.max(0.5, radius);
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x - p.vx * 2.4, p.y - p.vy * 2.4);
+            ctx.stroke();
+          }
+        }
+
+        if (sparks.length > 2200) sparks.splice(0, sparks.length - 2200);
+
+        if (!started) {
+          if (now > 900) {
+            started = true;
+            nextLaunch = now + 900;
+            launchRocket(W * 0.24, H * 0.32, COLORS[0]);
+            launchRocket(W * 0.76, H * 0.28, COLORS[1]);
+            launchRocket(W * 0.5, H * 0.2, COLORS[2]);
+          }
+        } else if (now > nextLaunch) {
+          nextLaunch = now + rand(900, 1600);
+          launchRocket(undefined, undefined, pick(COLORS));
+          if (Math.random() < 0.35) {
+            setTimeout(() => launchRocket(undefined, undefined, pick(COLORS)), 240);
+          }
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      window.addEventListener('resize', resize);
+      window.addEventListener('pointerdown', (e) => {
+        if (sparks.length > 1400) return;
+        explode(e.clientX, e.clientY, pick(COLORS), Math.random() < 0.25 ? 'ring' : 'peony');
+      });
+
+      resize();
+      last = performance.now();
+      requestAnimationFrame(frame);
+    })();
+  </script>
 </body>
 </html>
